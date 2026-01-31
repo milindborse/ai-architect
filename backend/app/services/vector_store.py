@@ -1,14 +1,15 @@
 import os
-from dotenv import load_dotenv
 from typing import List, Dict, Any
-import numpy as np
+
 import faiss
-import openai
+import numpy as np
 from dotenv import load_dotenv
-load_dotenv()
+from openai import OpenAI
+
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 def get_openai_api_key() -> str:
-	load_dotenv()
 	key = os.getenv("OPENAI_API_KEY")
 	if not key:
 		raise ValueError("OPENAI_API_KEY not found in environment variables.")
@@ -19,12 +20,12 @@ def generate_embedding(text: str) -> np.ndarray:
 	Abstracted embedding generation using OpenAI API.
 	Returns a numpy array.
 	"""
-	openai.api_key = get_openai_api_key()
-	response = openai.Embedding.create(
+	client = OpenAI(api_key=get_openai_api_key())
+	response = client.embeddings.create(
 		input=text,
-		model="text-embedding-ada-002"
+		model="text-embedding-3-small",
 	)
-	embedding = response["data"][0]["embedding"]
+	embedding = response.data[0].embedding
 	return np.array(embedding, dtype=np.float32)
 
 class VectorStore:
